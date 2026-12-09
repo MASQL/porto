@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin — JayPhone</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Cpath d='M11 6h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 3v12h10V9H11zm5 14a1 1 0 1 0 0 2 1 1 0 0 0 0-2z' fill='%233b82f6'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="../asset/css/style.css">
+</head>
+<body class="bg-[#f5f5f7] min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-[#1d1d1f] text-white hidden md:flex flex-col justify-between p-6">
+        <div class="space-y-8">
+            <div class="flex items-center gap-2.5 text-lg font-bold">
+                <span class="material-symbols-outlined text-blue-500">smartphone</span>
+                <span>JayPhone Admin</span>
+            </div>
+            <nav class="space-y-1.5 text-sm">
+                <button onclick="switchTab('products')" id="tabBtnProducts" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-blue-600 text-white font-medium">
+                    <span class="material-symbols-outlined text-[20px]">inventory_2</span> Produk & Stok IMEI
+                </button>
+                <button onclick="switchTab('vouchers')" id="tabBtnVouchers" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-400 hover:bg-white/10 hover:text-white transition">
+                    <span class="material-symbols-outlined text-[20px]">confirmation_number</span> Kode Voucher Diskon
+                </button>
+                <button onclick="switchTab('orders')" id="tabBtnOrders" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-400 hover:bg-white/10 hover:text-white transition">
+                    <span class="material-symbols-outlined text-[20px]">receipt_long</span> Pesanan Masuk
+                </button>
+                <button onclick="switchTab('logs')" id="tabBtnLogs" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-400 hover:bg-white/10 hover:text-white transition">
+                    <span class="material-symbols-outlined text-[20px]">history</span> Riwayat Login
+                </button>
+                <a href="../index.html" target="_blank" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-400 hover:bg-white/10 hover:text-white transition">
+                    <span class="material-symbols-outlined text-[20px]">storefront</span> Lihat Etalase Toko
+                </a>
+            </nav>
+        </div>
+        <button onclick="logoutAdmin()" class="flex items-center gap-2 text-sm text-red-400 hover:text-red-300 px-4 py-2">
+            <span class="material-symbols-outlined text-[20px]">logout</span> Keluar Sesi
+        </button>
+    </aside>
+
+    <!-- Main Dashboard -->
+    <div class="flex-1 flex flex-col">
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+            <div>
+                <h1 class="text-lg font-bold">Panel Operasional JayPhone</h1>
+                <p id="adminWelcome" class="text-xs text-gray-500"></p>
+            </div>
+            <span class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full">Supabase Cloud: Terhubung</span>
+        </header>
+
+        <main class="p-6 max-w-6xl w-full mx-auto space-y-6">
+            <!-- 4 Kartu Statistik -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-gray-200">
+                    <p class="text-xs text-gray-500">Total Model Katalog</p>
+                    <p id="statTotalModels" class="text-2xl font-bold mt-1">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-gray-200">
+                    <p class="text-xs text-gray-500">Total Unit Stok IMEI</p>
+                    <p id="statTotalStock" class="text-2xl font-bold mt-1 text-blue-600">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-gray-200">
+                    <p class="text-xs text-gray-500">Total Pesanan Masuk</p>
+                    <p id="statTotalOrders" class="text-2xl font-bold mt-1 text-emerald-600">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-gray-200">
+                    <p class="text-xs text-gray-500">Total Nilai Pesanan</p>
+                    <p id="statTotalRevenue" class="text-xl font-bold mt-1 text-[#1d1d1f]">Rp 0</p>
+                </div>
+            </div>
+
+            <!-- TAB 1: PRODUK & STOK -->
+            <section id="sectionProducts" class="space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-gray-200">
+                    <h2 class="text-base font-bold mb-4">Tambah Unit / Produk Baru ke Supabase</h2>
+                    <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <input type="text" id="pName" required placeholder="Nama (mis. iPhone 15 Pro)" class="px-3.5 py-2 border rounded-xl text-sm">
+                        <select id="pCat" class="px-3.5 py-2 border rounded-xl text-sm">
+                            <option value="iPhone">iPhone</option>
+                            <option value="Mac">Mac</option>
+                            <option value="iPad">iPad</option>
+                            <option value="Watch">Watch</option>
+                            <option value="Aksesori">Aksesori</option>
+                        </select>
+                        <input type="number" id="pPrice" required placeholder="Harga (Rp)" class="px-3.5 py-2 border rounded-xl text-sm">
+                        <input type="number" id="pStock" required placeholder="Stok IMEI" class="px-3.5 py-2 border rounded-xl text-sm">
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl py-2 transition">
+                            + Simpan Produk
+                        </button>
+                        <input type="text" id="pImage" required placeholder="URL Gambar Produk (https://...)" class="sm:col-span-3 px-3.5 py-2 border rounded-xl text-sm">
+                        <input type="text" id="pTagline" required placeholder="Deskripsi singkat / spesifikasi" class="sm:col-span-2 px-3.5 py-2 border rounded-xl text-sm">
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-gray-50 border-b text-xs uppercase text-gray-500">
+                                <tr>
+                                    <th class="px-5 py-3.5">Produk</th>
+                                    <th class="px-5 py-3.5">Kategori</th>
+                                    <th class="px-5 py-3.5">Harga</th>
+                                    <th class="px-5 py-3.5">Stok Unit</th>
+                                    <th class="px-5 py-3.5 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminProductTable" class="divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: KODE VOUCHER & DISKON -->
+            <section id="sectionVouchers" class="hidden space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-gray-200">
+                    <h2 class="text-base font-bold mb-1">Buat Kode Voucher Potongan Harga</h2>
+                    <p class="text-xs text-gray-500 mb-4">Pelanggan dapat memasukkan kode ini saat checkout sebelum batas masa berlaku berakhir.</p>
+                    <form onsubmit="addVoucher(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Kode Voucher</label>
+                            <input type="text" id="vCode" required placeholder="Contoh: PROMO20" class="w-full px-3.5 py-2 border rounded-xl text-sm uppercase font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Potongan Diskon (%)</label>
+                            <input type="number" id="vPercent" required min="1" max="100" placeholder="Contoh: 15" class="w-full px-3.5 py-2 border rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Batas Masa Berlaku</label>
+                            <input type="datetime-local" id="vExpiry" required class="w-full px-3.5 py-2 border rounded-xl text-sm">
+                        </div>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl py-2.5 transition">
+                            + Terbitkan Voucher
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-gray-50 border-b text-xs uppercase text-gray-500">
+                                <tr>
+                                    <th class="px-5 py-3.5">Kode Voucher</th>
+                                    <th class="px-5 py-3.5">Potongan</th>
+                                    <th class="px-5 py-3.5">Berlaku Hingga</th>
+                                    <th class="px-5 py-3.5">Status</th>
+                                    <th class="px-5 py-3.5 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminVoucherTable" class="divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: PESANAN MASUK -->
+            <section id="sectionOrders" class="hidden bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                <div class="p-5 border-b">
+                    <h2 class="text-base font-bold">Daftar Pesanan Pelanggan JayPhone</h2>
+                </div>
+                <div id="adminOrderList" class="divide-y"></div>
+            </section>
+
+            <!-- TAB 4: RIWAYAT LOGIN -->
+            <section id="sectionLogs" class="hidden bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                <div class="p-5 border-b">
+                    <h2 class="text-base font-bold">Log Aktivitas Login (User & Admin)</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 border-b text-xs uppercase text-gray-500">
+                            <tr>
+                                <th class="px-5 py-3.5">Akun (Email / Username)</th>
+                                <th class="px-5 py-3.5">Tipe</th>
+                                <th class="px-5 py-3.5">Keterangan Peran</th>
+                                <th class="px-5 py-3.5">Waktu Masuk</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminLoginLogTable" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../asset/js/supabase.js"></script>
+    <script src="../asset/js/admin.js"></script>
+</body>
+</html>

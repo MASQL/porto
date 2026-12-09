@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JayPhone — Authorized Apple & Gadget Reseller</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Cpath d='M11 6h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 3v12h10V9H11zm5 14a1 1 0 1 0 0 2 1 1 0 0 0 0-2z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="asset/css/style.css">
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-[#1d1d1f] text-white text-xs py-2 px-4 text-center font-medium">
+        Gratis pengiriman berasuransi ke seluruh Indonesia & cicilan 0% hingga 24 bulan di <span class="font-bold">JayPhone</span>.
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 glass-nav border-b border-gray-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-2 shrink-0">
+                <div class="w-8 h-8 rounded-lg bg-[#1d1d1f] text-white flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]">smartphone</span>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-[#1d1d1f]">JayPhone</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600" id="desktopNav">
+                <button onclick="filterCategory('All')" class="nav-btn text-[#1d1d1f] font-semibold transition">Semua</button>
+                <button onclick="filterCategory('iPhone')" class="nav-btn hover:text-[#1d1d1f] transition">iPhone</button>
+                <button onclick="filterCategory('Mac')" class="nav-btn hover:text-[#1d1d1f] transition">Mac</button>
+                <button onclick="filterCategory('iPad')" class="nav-btn hover:text-[#1d1d1f] transition">iPad</button>
+                <button onclick="filterCategory('Watch')" class="nav-btn hover:text-[#1d1d1f] transition">Watch</button>
+                <button onclick="filterCategory('Aksesori')" class="nav-btn hover:text-[#1d1d1f] transition">Aksesori</button>
+                <button onclick="filterCategory('Promo')" class="nav-btn text-blue-600 font-semibold flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[16px]">local_offer</span> Promo
+                </button>
+            </nav>
+
+            <div class="flex items-center gap-2.5">
+                <div class="relative hidden sm:block w-48 lg:w-60">
+                    <span class="material-symbols-outlined text-gray-400 text-[18px] absolute left-3 top-1/2 -translate-y-1/2">search</span>
+                    <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="Cari iPhone, MacBook..."
+                        class="w-full pl-9 pr-4 py-1.5 bg-gray-100/90 border border-transparent focus:border-blue-500 focus:bg-white rounded-full text-sm outline-none transition">
+                </div>
+
+                <!-- Tombol Lacak Pesanan Saya -->
+                <button onclick="openMyOrdersModal()" title="Lacak Status Pesanan" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-[#1d1d1f] text-xs font-semibold transition">
+                    <span class="material-symbols-outlined text-[18px]">local_shipping</span>
+                    <span class="hidden md:inline">Pesanan</span>
+                    <span id="orderUpdateDot" class="hidden w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+                </button>
+
+                <!-- Tombol Masuk (Belum Login) -->
+                <button id="navGuestBtn" onclick="openAuthModal('select')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-[#1d1d1f] text-xs font-semibold transition">
+                    <span class="material-symbols-outlined text-[18px]">person</span>
+                    <span>Masuk</span>
+                </button>
+
+                <!-- Profil Akun (Sudah Login User) -->
+                <div id="navLoggedBtn" class="relative hidden">
+                    <button onclick="toggleUserDropdown()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold transition">
+                        <span class="material-symbols-outlined text-[18px]">account_circle</span>
+                        <span id="navUserName">User</span>
+                    </button>
+                    <div id="userProfileDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 text-xs">
+                        <button onclick="openMyOrdersModal(); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 hover:bg-blue-50 flex items-center gap-2 text-blue-700 font-semibold">
+                            <span class="material-symbols-outlined text-[16px]">local_shipping</span> Status Pesanan Saya
+                        </button>
+                        <button onclick="openAuthModal('admin')" class="w-full text-left px-4 py-2.5 hover:bg-gray-50 flex items-center gap-2 text-gray-700 font-medium">
+                            <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span> Portal Admin
+                        </button>
+                        <button onclick="logoutUser()" class="w-full text-left px-4 py-2.5 hover:bg-red-50 flex items-center gap-2 text-red-600 font-semibold">
+                            <span class="material-symbols-outlined text-[16px]">logout</span> Keluar Akun
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cart Button -->
+                <button onclick="toggleCartDrawer()" class="relative p-2 text-gray-600 hover:text-[#1d1d1f] hover:bg-gray-100 rounded-full transition">
+                    <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+                    <span id="cartBadge" class="hidden absolute top-0.5 right-0.5 bg-blue-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Hero Slider -->
+        <section class="relative rounded-3xl overflow-hidden bg-[#1d1d1f] text-white shadow-sm">
+            <div id="heroContent" class="grid grid-cols-1 lg:grid-cols-2 items-center min-h-[380px]">
+                <div class="p-8 sm:p-12 lg:p-16 space-y-5 z-10">
+                    <span id="heroBadge" class="inline-block px-3 py-1 rounded-full bg-blue-600/20 text-blue-400 border border-blue-500/30 text-xs font-semibold">
+                        Penawaran Eksklusif JayPhone
+                    </span>
+                    <h1 id="heroTitle" class="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
+                        iPhone 16 Pro Max.
+                    </h1>
+                    <p id="heroSubtitle" class="text-gray-300 text-sm sm:text-base max-w-md leading-relaxed">
+                        Desain Titanium baru dengan chip A18 Pro. Dapatkan cicilan 0% hingga 24 bulan dan proteksi layar gratis.
+                    </p>
+                    <div class="pt-2">
+                        <button id="heroCta" onclick="filterCategory('iPhone')" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-full transition inline-flex items-center gap-2">
+                            <span>Beli Sekarang</span>
+                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="h-64 lg:h-full relative overflow-hidden">
+                    <img id="heroImage" src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=1200&q=80" alt="JayPhone Featured" class="w-full h-full object-cover opacity-90 transition duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#1d1d1f] via-[#1d1d1f]/40 to-transparent"></div>
+                </div>
+            </div>
+
+            <div class="absolute bottom-5 left-8 sm:left-12 flex items-center gap-2 z-20" id="sliderDots"></div>
+            <div class="absolute bottom-5 right-6 flex items-center gap-2 z-20">
+                <button onclick="prevSlide()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur flex items-center justify-center transition">
+                    <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                </button>
+                <button onclick="nextSlide()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur flex items-center justify-center transition">
+                    <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Visual Category Strip -->
+        <section class="space-y-4">
+            <h2 class="text-lg font-bold tracking-tight">Jelajahi Kategori Produk</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                <button onclick="filterCategory('iPhone')" class="group bg-white p-4 rounded-2xl border border-gray-200/80 hover:border-blue-500 transition text-center space-y-2 shadow-xs">
+                    <img src="https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=300&q=80" alt="iPhone" class="w-16 h-16 mx-auto object-cover rounded-xl group-hover:scale-105 transition">
+                    <p class="text-sm font-semibold">iPhone</p>
+                </button>
+                <button onclick="filterCategory('Mac')" class="group bg-white p-4 rounded-2xl border border-gray-200/80 hover:border-blue-500 transition text-center space-y-2 shadow-xs">
+                    <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=300&q=80" alt="Mac" class="w-16 h-16 mx-auto object-cover rounded-xl group-hover:scale-105 transition">
+                    <p class="text-sm font-semibold">Mac</p>
+                </button>
+                <button onclick="filterCategory('iPad')" class="group bg-white p-4 rounded-2xl border border-gray-200/80 hover:border-blue-500 transition text-center space-y-2 shadow-xs">
+                    <img src="https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=300&q=80" alt="iPad" class="w-16 h-16 mx-auto object-cover rounded-xl group-hover:scale-105 transition">
+                    <p class="text-sm font-semibold">iPad</p>
+                </button>
+                <button onclick="filterCategory('Watch')" class="group bg-white p-4 rounded-2xl border border-gray-200/80 hover:border-blue-500 transition text-center space-y-2 shadow-xs">
+                    <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=300&q=80" alt="Watch" class="w-16 h-16 mx-auto object-cover rounded-xl group-hover:scale-105 transition">
+                    <p class="text-sm font-semibold">Watch</p>
+                </button>
+                <button onclick="filterCategory('Aksesori')" class="group bg-white p-4 rounded-2xl border border-gray-200/80 hover:border-blue-500 transition text-center space-y-2 shadow-xs">
+                    <img src="https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=300&q=80" alt="Aksesori" class="w-16 h-16 mx-auto object-cover rounded-xl group-hover:scale-105 transition">
+                    <p class="text-sm font-semibold">Aksesori</p>
+                </button>
+                <button onclick="filterCategory('Promo')" class="group bg-blue-50/60 p-4 rounded-2xl border border-blue-200 hover:border-blue-500 transition text-center space-y-2 shadow-xs">
+                    <div class="w-16 h-16 mx-auto rounded-xl bg-blue-600 text-white flex items-center justify-center group-hover:scale-105 transition">
+                        <span class="material-symbols-outlined text-[30px]">percent</span>
+                    </div>
+                    <p class="text-sm font-semibold text-blue-700">Penawaran</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- Product Grid -->
+        <section id="catalogSection" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 id="catalogTitle" class="text-2xl font-bold tracking-tight">Katalog Produk JayPhone</h2>
+                    <p class="text-sm text-gray-500">Klik produk untuk melihat spesifikasi lengkap, pilihan warna, dan kapasitas.</p>
+                </div>
+                <span id="productCount" class="text-xs font-medium text-gray-500 bg-gray-100 px-3 py-1.5 rounded-full self-start"></span>
+            </div>
+
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
+            <div class="flex items-center gap-2 font-semibold text-[#1d1d1f]">
+                <span class="material-symbols-outlined text-[20px]">smartphone</span>
+                <span>JayPhone Indonesia</span>
+            </div>
+            <p>© 2026 JayPhone Authorized Reseller. Hak Cipta Dilindungi.</p>
+            <button onclick="openAuthModal('select')" class="text-blue-600 hover:underline font-medium">Masuk Akun / Portal Staf</button>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- POP-UP MODAL: DETAIL SPESIFIKASI & PILIHAN VARIAN PRODUK  -->
+    <!-- ========================================================= -->
+    <div id="productDetailModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeProductDetailModal()" class="fixed inset-0 bg-black/50 backdrop-blur-xs"></div>
+
+        <div class="relative bg-white w-full max-w-3xl max-h-[90vh] rounded-3xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col md:flex-row z-10">
+            <button onclick="closeProductDetailModal()" aria-label="Tutup" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-600 shadow-xs">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+
+            <!-- Kolom Kiri: Gambar Produk & Jaminan Resmi -->
+            <div class="md:w-5/12 bg-gray-50 p-6 flex flex-col justify-between items-center border-b md:border-b-0 md:border-r border-gray-100">
+                <div class="w-full flex items-center justify-between">
+                    <span id="detailBadge" class="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-600">Resmi</span>
+                    <span id="detailStock" class="text-xs font-semibold text-gray-500">Stok: 0</span>
+                </div>
+
+                <div class="my-4 w-56 h-56 sm:w-64 sm:h-64 rounded-2xl bg-white p-3 shadow-2xs flex items-center justify-center overflow-hidden">
+                    <img id="detailImage" src="" alt="Detail Produk" class="w-full h-full object-cover rounded-xl">
+                </div>
+
+                <div class="w-full bg-white rounded-2xl p-3 border border-gray-200/80 space-y-1.5 text-[11px] text-gray-600">
+                    <div class="flex items-center gap-2 font-semibold text-emerald-700">
+                        <span class="material-symbols-outlined text-[16px]">verified</span>
+                        <span>IMEI Terdaftar Kemenperin & Bea Cukai</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[16px] text-blue-600">shield</span>
+                        <span>Garansi Resmi 1 Tahun + Proteksi Layar</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Spesifikasi Lengkap, Warna & Varian -->
+            <div class="md:w-7/12 p-6 sm:p-7 overflow-y-auto flex flex-col justify-between space-y-5">
+                <div class="space-y-4">
+                    <div>
+                        <p id="detailCategory" class="text-xs font-bold uppercase tracking-wider text-blue-600">iPhone</p>
+                        <h3 id="detailName" class="text-2xl font-bold text-[#1d1d1f] mt-0.5">Nama Produk</h3>
+                        <p id="detailTagline" class="text-xs text-gray-500 mt-1 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Spesifikasi Utama (Grid 2x2) -->
+                    <div id="detailSpecsGrid" class="grid grid-cols-2 gap-2.5 bg-gray-50 p-3.5 rounded-2xl border border-gray-100 text-xs"></div>
+
+                    <!-- Pilihan Warna -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-gray-700">Pilih Warna Unit</span>
+                            <span id="selectedColorLabel" class="font-semibold text-blue-600">Titanium Hitam</span>
+                        </div>
+                        <div id="detailColorOptions" class="flex flex-wrap items-center gap-2.5"></div>
+                    </div>
+
+                    <!-- Pilihan Varian / Kapasitas -->
+                    <div id="detailStorageWrapper" class="space-y-2">
+                        <span class="block text-xs font-bold text-gray-700">Pilih Kapasitas / Varian</span>
+                        <div id="detailStorageOptions" class="grid grid-cols-3 gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- Harga Akhir & Tombol Beli -->
+                <div class="pt-4 border-t border-gray-100 flex items-center justify-between gap-4">
+                    <div>
+                        <p class="text-[11px] text-gray-400">Harga Varian Terpilih</p>
+                        <p id="detailPrice" class="text-xl font-bold text-[#1d1d1f]">Rp 0</p>
+                    </div>
+                    <button id="detailAddToCartBtn" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-full transition inline-flex items-center gap-2 shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+                        <span>Tambah ke Keranjang</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING POP-UP CUSTOMER SERVICE WHATSAPP -->
+    <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+        <div id="csFloatCard" class="hidden w-72 sm:w-80 bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden">
+            <div class="bg-[#075E54] text-white px-4 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center relative">
+                        <span class="material-symbols-outlined text-[20px]">support_agent</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#075E54] absolute bottom-0 right-0"></span>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold">Customer Service JayPhone</p>
+                        <p class="text-[11px] text-emerald-100">Online • Respon Cepat WhatsApp</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleCsPopup()" class="text-white/80 hover:text-white p-1">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+
+            <div class="p-4 bg-[#efeae2] space-y-3 text-xs">
+                <div class="bg-white p-3.5 rounded-2xl rounded-tl-none shadow-2xs text-gray-700 leading-relaxed">
+                    Halo! Ada yang bisa kami bantu seputar stok unit iPhone/Mac, promo voucher, atau status pengiriman pesanan Anda?
+                </div>
+                <a href="https://wa.me/6285166169688?text=Halo%20Customer%20Service%20JayPhone%2C%20saya%20ingin%20bertanya%20mengenai%20produk%20%2F%20pesanan%20saya."
+                   target="_blank" rel="noopener noreferrer"
+                   class="w-full py-3 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">chat</span>
+                    <span>Hubungi via WhatsApp</span>
+                </a>
+            </div>
+        </div>
+
+        <button type="button" onclick="toggleCsPopup()"
+            class="flex items-center gap-2.5 bg-[#25D366] hover:bg-[#1ebe5d] text-white pl-4 pr-5 py-3.5 rounded-full shadow-xl transition hover:scale-105">
+            <span class="material-symbols-outlined text-[22px]">support_agent</span>
+            <span class="text-xs font-bold tracking-wide">Customer Service</span>
+        </button>
+    </div>
+
+    <!-- Cart Slide-Over Drawer -->
+    <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="toggleCartDrawer()" class="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"></div>
+        <div class="fixed inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col z-10">
+            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-lg font-bold">Keranjang Belanja</h3>
+                <button onclick="toggleCartDrawer()" class="p-1.5 rounded-full hover:bg-gray-100">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+            <div class="p-6 border-t border-gray-200 bg-gray-50 space-y-4">
+                <div class="flex items-center justify-between text-base font-bold">
+                    <span>Total Estimasi</span>
+                    <span id="cartTotal">Rp 0</span>
+                </div>
+                <a href="checkout.html" id="checkoutBtn" class="block w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-center font-semibold rounded-xl transition">
+                    Lanjut ke Pembayaran
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP-UP MODAL: LACAK STATUS PESANAN SAYA -->
+    <div id="myOrdersModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeMyOrdersModal()" class="fixed inset-0 bg-black/50 backdrop-blur-xs"></div>
+        <div class="relative bg-white w-full max-w-2xl max-h-[85vh] rounded-3xl shadow-2xl border border-gray-100 flex flex-col z-10 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/60">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-blue-600">local_shipping</span>
+                    <div>
+                        <h3 class="font-bold text-base">Pelacakan Pesanan JayPhone</h3>
+                        <p class="text-[11px] text-gray-500">Status diperbarui secara otomatis oleh sistem gudang & kurir</p>
+                    </div>
+                </div>
+                <button onclick="closeMyOrdersModal()" class="p-1.5 rounded-full hover:bg-gray-200 text-gray-500">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <div id="guestTrackBar" class="px-6 py-3 bg-blue-50/60 border-b border-blue-100 flex gap-2">
+                <input type="text" id="guestOrderSearchInput" placeholder="Masukkan ID Pesanan (mis. JP-123456) atau No. WA..."
+                    class="flex-1 px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-xs outline-none focus:border-blue-600">
+                <button onclick="searchGuestOrders()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition">
+                    Lacak
+                </button>
+            </div>
+
+            <div id="myOrdersListContainer" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- POP-UP MODAL: PILIHAN 2 TIPE LOGIN -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeAuthModal()" class="fixed inset-0 bg-black/50 backdrop-blur-xs"></div>
+
+        <div class="relative bg-white w-full max-w-md rounded-3xl shadow-2xl border border-gray-100 p-6 sm:p-8 z-10 space-y-5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-[#1d1d1f] text-white flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[16px]">smartphone</span>
+                    </div>
+                    <span class="font-bold text-base">JayPhone Account</span>
+                </div>
+                <button onclick="closeAuthModal()" class="p-1.5 rounded-full hover:bg-gray-100 text-gray-500">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <div id="authFeedback" class="hidden"></div>
+
+            <!-- STEP 1: PILIH TIPE LOGIN -->
+            <div id="viewSelectType" class="space-y-4">
+                <div>
+                    <h2 class="text-xl font-bold">Pilih Tipe Akses Masuk</h2>
+                    <p class="text-xs text-gray-500 mt-1">Silakan pilih jenis akun Anda untuk melanjutkan ke sistem JayPhone.</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 pt-1">
+                    <button onclick="switchAuthView('user')" class="group text-left p-4 rounded-2xl border-2 border-gray-200 hover:border-blue-600 hover:bg-blue-50/40 transition flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                            <span class="material-symbols-outlined text-[26px]">person</span>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-sm text-[#1d1d1f]">Pelanggan (User Login)</h3>
+                            <p class="text-xs text-gray-500 mt-0.5">Masuk atau daftar akun baru untuk berbelanja & melacak pesanan.</p>
+                        </div>
+                        <span class="material-symbols-outlined text-gray-400 group-hover:text-blue-600">chevron_right</span>
+                    </button>
+
+                    <button onclick="switchAuthView('admin')" class="group text-left p-4 rounded-2xl border-2 border-gray-200 hover:border-[#1d1d1f] hover:bg-gray-50 transition flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-[#1d1d1f] text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                            <span class="material-symbols-outlined text-[26px]">admin_panel_settings</span>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-sm text-[#1d1d1f]">Admin & Staf Toko</h3>
+                            <p class="text-xs text-gray-500 mt-0.5">Akses khusus pengelola katalog, stok IMEI, dan verifikasi order.</p>
+                        </div>
+                        <span class="material-symbols-outlined text-gray-400 group-hover:text-[#1d1d1f]">chevron_right</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2A: FORM LOGIN & DAFTAR USER -->
+            <div id="viewUserAuth" class="hidden space-y-4">
+                <button onclick="switchAuthView('select')" class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-[#1d1d1f]">
+                    <span class="material-symbols-outlined text-[16px]">arrow_back</span> Ganti Tipe Login
+                </button>
+
+                <div class="flex bg-gray-100 p-1 rounded-xl">
+                    <button type="button" id="tabUserLogin" onclick="switchUserTab('login')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-[#1d1d1f] shadow-xs">
+                        Masuk Akun
+                    </button>
+                    <button type="button" id="tabUserRegister" onclick="switchUserTab('register')" class="flex-1 py-2 text-xs font-semibold text-gray-500">
+                        Daftar Baru
+                    </button>
+                </div>
+
+                <form id="formUserLogin" onsubmit="handleUserLogin(event, false)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Email Pelanggan</label>
+                        <input type="email" id="loginUserEmail" required placeholder="nama@email.com"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Kata Sandi</label>
+                        <div class="relative">
+                            <input type="password" id="loginUserPass" required placeholder="Masukkan kata sandi"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-blue-600 outline-none pr-10">
+                            <button type="button" onclick="toggleInputPassword('loginUserPass', 'eyeUserLogin')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                                <span id="eyeUserLogin" class="material-symbols-outlined text-[18px]">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition">
+                        Masuk Sekarang
+                    </button>
+                </form>
+
+                <form id="formUserRegister" onsubmit="handleUserRegister(event, false)" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="regName" required placeholder="Contoh: Budi Santoso"
+                            class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Email Aktif</label>
+                        <input type="email" id="regEmail" required placeholder="nama@email.com"
+                            class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Nomor WhatsApp</label>
+                        <input type="tel" id="regPhone" required placeholder="0812xxxxxxxx"
+                            class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Buat Kata Sandi</label>
+                        <div class="relative">
+                            <input type="password" id="regPass" required minlength="6" placeholder="Minimal 6 karakter"
+                                class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:border-blue-600 outline-none pr-10">
+                            <button type="button" onclick="toggleInputPassword('regPass', 'eyeUserReg')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                                <span id="eyeUserReg" class="material-symbols-outlined text-[18px]">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-[#1d1d1f] hover:bg-blue-600 text-white text-sm font-semibold rounded-xl transition">
+                        Daftar & Masuk Otomatis
+                    </button>
+                </form>
+            </div>
+
+            <!-- STEP 2B: FORM LOGIN ADMIN -->
+            <div id="viewAdminAuth" class="hidden space-y-4">
+                <button onclick="switchAuthView('select')" class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-[#1d1d1f]">
+                    <span class="material-symbols-outlined text-[16px]">arrow_back</span> Ganti Tipe Login
+                </button>
+
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Otorisasi Staf JayPhone</span>
+                    <h3 class="text-lg font-bold">Masuk Sebagai Admin</h3>
+                </div>
+
+                <form onsubmit="handleAdminPopupLogin(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Divisi / Peran Akses</label>
+                        <select id="popupAdminRole" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-gray-50 focus:bg-white focus:border-blue-600 outline-none">
+                            <option value="Super Admin">Super Admin — Kantor Pusat</option>
+                            <option value="Manajer Toko">Manajer Toko — Operasional Cabang</option>
+                            <option value="Staf Produk & Stok IMEI">Staf Produk & Stok IMEI</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Username atau Email Admin</label>
+                        <input type="text" id="popupAdminId" required placeholder="admin"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Kata Sandi Admin</label>
+                        <div class="relative">
+                            <input type="password" id="popupAdminPass" required placeholder="••••••••"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-blue-600 outline-none pr-10">
+                            <button type="button" onclick="toggleInputPassword('popupAdminPass', 'eyeAdminPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                                <span id="eyeAdminPass" class="material-symbols-outlined text-[18px]">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-[#1d1d1f] hover:bg-blue-600 text-white text-sm font-semibold rounded-xl transition">
+                        Verifikasi & Buka Dashboard
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function toggleCsPopup() {
+            document.getElementById('csFloatCard')?.classList.toggle('hidden');
+        }
+    </script>
+    <script src="asset/js/supabase.js"></script>
+    <script src="asset/js/data.js"></script>
+    <script src="asset/js/auth.js"></script>
+    <script src="asset/js/app.js"></script>
+</body>
+</html>

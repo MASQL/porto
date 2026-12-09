@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Akses — JayPhone System</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Cpath d='M11 6h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 3v12h10V9H11zm5 14a1 1 0 1 0 0 2 1 1 0 0 0 0-2z' fill='%233b82f6'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="../asset/css/style.css">
+</head>
+<body class="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white">
+
+    <!-- Panel Kiri -->
+    <div class="hidden lg:flex flex-col justify-between bg-[#1d1d1f] text-white p-12">
+        <div>
+            <a href="../index.html" class="inline-flex items-center gap-2.5 text-xl font-bold">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center">
+                    <span class="material-symbols-outlined">smartphone</span>
+                </div>
+                <span>JayPhone Enterprise</span>
+            </a>
+            <p class="mt-6 text-gray-400 text-sm max-w-md leading-relaxed">
+                Sistem terpadu pelanggan ritel dan manajemen inventaris perangkat resmi JayPhone Indonesia berbasis cloud Supabase.
+            </p>
+        </div>
+
+        <div class="space-y-4 bg-white/5 border border-white/10 rounded-2xl p-6">
+            <div class="flex items-center justify-between text-xs">
+                <span class="text-gray-400 font-medium">STATUS DATABASE SUPABASE</span>
+                <span class="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Terhubung
+                </span>
+            </div>
+            <div class="grid grid-cols-3 gap-4 pt-2 border-t border-white/10 text-center">
+                <div>
+                    <p class="text-2xl font-bold">3</p>
+                    <p class="text-[11px] text-gray-400">Cabang Online</p>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-blue-400">Aktif</p>
+                    <p class="text-[11px] text-gray-400">Sinkronisasi IMEI</p>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold">Log</p>
+                    <p class="text-[11px] text-gray-400">Audit Login Aktif</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel Kanan -->
+    <div class="flex items-center justify-center p-6 sm:p-12 bg-[#fbfbfd]">
+        <div class="w-full max-w-md bg-white p-8 rounded-3xl border border-gray-200 shadow-sm space-y-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Portal Autentikasi JayPhone</span>
+                <h1 class="text-2xl font-bold mt-1">Pilih Tipe Login Anda</h1>
+                <p class="text-sm text-gray-500 mt-1">Masuk sebagai pelanggan untuk berbelanja atau sebagai admin toko.</p>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="openAuthModal('user')" class="w-full text-left p-4 rounded-2xl border-2 border-gray-200 hover:border-blue-600 hover:bg-blue-50/40 transition flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined">person</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-bold text-sm">User Login / Daftar Akun</p>
+                        <p class="text-xs text-gray-500">Untuk pelanggan ritel JayPhone</p>
+                    </div>
+                    <span class="material-symbols-outlined text-gray-400">arrow_forward</span>
+                </button>
+
+                <button onclick="openAuthModal('admin')" class="w-full text-left p-4 rounded-2xl border-2 border-gray-200 hover:border-[#1d1d1f] hover:bg-gray-50 transition flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-[#1d1d1f] text-white flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined">admin_panel_settings</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-bold text-sm">Admin & Staf Login</p>
+                        <p class="text-xs text-gray-500">Khusus pengelola stok & pesanan</p>
+                    </div>
+                    <span class="material-symbols-outlined text-gray-400">arrow_forward</span>
+                </button>
+            </div>
+
+            <div class="text-center pt-2">
+                <a href="../index.html" class="text-xs text-blue-600 hover:underline font-medium">← Kembali ke Halaman Utama</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pop-up Modal -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeAuthModal()" class="fixed inset-0 bg-black/50 backdrop-blur-xs"></div>
+        <div class="relative bg-white w-full max-w-md rounded-3xl shadow-2xl border border-gray-100 p-6 sm:p-8 z-10 space-y-5">
+            <div class="flex items-center justify-between">
+                <span class="font-bold text-base">JayPhone Account</span>
+                <button onclick="closeAuthModal()" class="p-1.5 rounded-full hover:bg-gray-100 text-gray-500">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <div id="authFeedback" class="hidden"></div>
+
+            <!-- View User -->
+            <div id="viewUserAuth" class="hidden space-y-4">
+                <div class="flex bg-gray-100 p-1 rounded-xl">
+                    <button type="button" id="tabUserLogin" onclick="switchUserTab('login')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-[#1d1d1f] shadow-xs">Masuk Akun</button>
+                    <button type="button" id="tabUserRegister" onclick="switchUserTab('register')" class="flex-1 py-2 text-xs font-semibold text-gray-500">Daftar Baru</button>
+                </div>
+
+                <form id="formUserLogin" onsubmit="handleUserLogin(event, true)" class="space-y-3.5">
+                    <input type="email" id="loginUserEmail" required placeholder="Email Pelanggan" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none">
+                    <input type="password" id="loginUserPass" required placeholder="Kata Sandi" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none">
+                    <button type="submit" class="w-full py-3 bg-blue-600 text-white text-sm font-semibold rounded-xl">Masuk ke Toko</button>
+                </form>
+
+                <form id="formUserRegister" onsubmit="handleUserRegister(event, true)" class="hidden space-y-3">
+                    <input type="text" id="regName" required placeholder="Nama Lengkap" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm outline-none">
+                    <input type="email" id="regEmail" required placeholder="Email Aktif" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm outline-none">
+                    <input type="tel" id="regPhone" required placeholder="Nomor WhatsApp" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm outline-none">
+                    <input type="password" id="regPass" required minlength="6" placeholder="Buat Kata Sandi (min. 6 karakter)" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm outline-none">
+                    <button type="submit" class="w-full py-3 bg-[#1d1d1f] text-white text-sm font-semibold rounded-xl">Daftar & Masuk ke Toko</button>
+                </form>
+            </div>
+
+            <!-- View Admin -->
+            <div id="viewAdminAuth" class="hidden space-y-4">
+                <h3 class="text-lg font-bold">Masuk Sebagai Admin</h3>
+                <form onsubmit="handleAdminPopupLogin(event)" class="space-y-3.5">
+                    <select id="popupAdminRole" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-gray-50 outline-none">
+                        <option value="Super Admin">Super Admin — Kantor Pusat</option>
+                        <option value="Manajer Toko">Manajer Toko — Operasional Cabang</option>
+                        <option value="Staf Produk & Stok IMEI">Staf Produk & Stok IMEI</option>
+                    </select>
+                    <input type="text" id="popupAdminId" required placeholder="admin" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none">
+                    <input type="password" id="popupAdminPass" required placeholder="Kata Sandi Admin" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none">
+                    <button type="submit" class="w-full py-3 bg-[#1d1d1f] hover:bg-blue-600 text-white text-sm font-semibold rounded-xl transition">Verifikasi & Buka Dashboard</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../asset/js/supabase.js"></script>
+    <script src="../asset/js/auth.js"></script>
+</body>
+</html>
